@@ -9,6 +9,7 @@ pub async fn get_image() -> Result<String, String> {
 }
 
 pub async fn post_image(files: Vec<String>) -> Result<i64, Box<dyn Error>> {
+
     let a = embed_image(files).await;
 
     let query_request = QueryPointsBuilder::new(COLLECTION_NAME) // Collection name
@@ -17,7 +18,7 @@ pub async fn post_image(files: Vec<String>) -> Result<i64, Box<dyn Error>> {
         .with_payload(true);
     let res = get_qdrant_client().query(query_request).await?;
     let a = res.result[0].payload.get("cal").ok_or("no cal found")?;
-    Ok(a.clone().as_integer().ok_or("conversion error")?)
+    Ok(a.clone().as_str().ok_or("conversion error")?.parse()?)
 }
 
 pub(crate) async fn insert_image(file: String, cal: i32) -> Result<(), Box<dyn Error>> {

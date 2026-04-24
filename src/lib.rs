@@ -20,8 +20,7 @@ pub fn get_qdrant_client() -> &'static Qdrant {
     QDRANT_CLENT.get().unwrap()
 }
 pub  async fn embed_image<S: AsRef<Path> + Send + Sync + 'static + Debug>(path: Vec<S>) -> Vec<Vec<f32>> {
-    println!("{:?}",path);
     spawn_blocking(|| MODEL.lock().unwrap().embed(path, None).unwrap())
         .await
-        .unwrap()
+        .expect("e")
 }

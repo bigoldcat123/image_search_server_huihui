@@ -1,5 +1,5 @@
-use crate::service::image;
 use crate::util::R;
+use crate::{service::image, util::copy_file_to_static};
 use faithea::{
     MultipartData,
     data::{
@@ -19,11 +19,21 @@ async fn get_image() {
 #[derive(Debug, MultipartData)]
 struct ImageInfoData {
     image: MultiPartFile,
-    cal:i32
+    cal: i32,
 }
 #[post("/insert")]
 async fn insert_image(form_data: Multipart<ImageInfoData>) {
-    let file = form_data.image.temp_path.clone();
+    let file = copy_file_to_static(
+        &form_data.image.temp_path,
+        &form_data
+            .image
+            .file_name
+            .as_ref()
+            .cloned()
+            .unwrap_or("default".into()),
+    )
+    .await
+    .unwrap();
     let cal = form_data.cal;
     match image::insert_image(file, cal).await {
         Ok(res) => Json(R::ok(res)),
@@ -33,17 +43,23 @@ async fn insert_image(form_data: Multipart<ImageInfoData>) {
 
 #[derive(Debug, MultipartData)]
 struct ImageData {
-    images: Vec<MultiPartFile>,
+    image: MultiPartFile,
 }
 
 #[post("/")]
 async fn post_image(form_data: Multipart<ImageData>) {
-    let files = form_data
-        .images
-        .iter()
-        .map(|x| x.temp_path.clone())
-        .collect::<Vec<String>>();
-    match image::post_image(files).await {
+    let file = copy_file_to_static(
+        &form_data.image.temp_path,
+        &form_data
+            .image
+            .file_name
+            .as_ref()
+            .cloned()
+            .unwrap_or("default".into()),
+    )
+    .await
+    .unwrap();
+    match image::post_image(vec![file]).await {
         Ok(res) => Json(R::ok(res)),
         Err(e) => Json(R::error(e.to_string())),
     }
