@@ -9,8 +9,7 @@ pub async fn get_image() -> Result<String, String> {
 }
 
 pub async fn post_image(files: Vec<String>) -> Result<i64, Box<dyn Error>> {
-
-    let a = embed_image(files).await;
+    let a = embed_image(files).await?;
 
     let query_request = QueryPointsBuilder::new(COLLECTION_NAME) // Collection name
         .query(a[0].clone()) // Query vector
@@ -22,7 +21,7 @@ pub async fn post_image(files: Vec<String>) -> Result<i64, Box<dyn Error>> {
 }
 
 pub(crate) async fn insert_image(file: String, cal: i32) -> Result<(), Box<dyn Error>> {
-    let e = embed_image(vec![file]).await;
+    let e = embed_image(vec![file]).await?;
     let point = UpsertPointsBuilder::new(
         COLLECTION_NAME,
         vec![PointStruct::new(
