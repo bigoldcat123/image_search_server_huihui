@@ -17,7 +17,7 @@ impl<T: Serialize> R<T> {
     }
 }
 
-impl R<String> {
+impl <T> R<T> {
     pub fn error(message: String) -> Self {
         R {
             code: 500,
