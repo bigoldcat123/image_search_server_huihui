@@ -42,3 +42,7 @@ pub async fn copy_file_to_static(source_path: &str, suffix: &str) -> std::io::Re
     tokio::fs::copy(source, &dest_path).await?;
     Ok(dest_path.to_string_lossy().to_string())
 }
+
+pub async fn delete_file(path: &str) -> std::io::Result<()> {
+    tokio::fs::remove_file(path).await
+}
