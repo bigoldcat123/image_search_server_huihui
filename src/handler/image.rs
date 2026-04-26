@@ -47,7 +47,7 @@ struct ImageData {
 }
 
 #[post("/")]
-async fn post_image(form_data: Multipart<ImageData>) {
+async fn search_image(form_data: Multipart<ImageData>) {
     let file = copy_file_to_static(
         &form_data.image.temp_path,
         &form_data
