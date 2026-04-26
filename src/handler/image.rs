@@ -63,6 +63,7 @@ async fn search_image(form_data: Multipart<ImageData>) {
     .await
     .unwrap();
     let res = image::post_image(vec![file.clone()]).await.map_err(|e| e.to_string());
+    println!("{res:?}");
     let _ = delete_file(&file).await;
     match res {
         Ok(r) => Json(R::ok(r)),
