@@ -16,6 +16,14 @@ async fn get_image() {
         Err(e) => Json(R::error(e)),
     }
 }
+
+#[get("/list/{page}/{page_size}")]
+async fn list_images(page: i64, page_size: i64) {
+    match image::list_images(page, page_size).await {
+        Ok(res) => Json(R::ok(res)),
+        Err(e) => Json(R::error(e.to_string())),
+    }
+}
 #[derive(Debug, MultipartData)]
 struct ImageInfoData {
     image: MultiPartFile,
@@ -34,7 +42,7 @@ async fn insert_image(form_data: Multipart<ImageInfoData>) {
     let file = copy_file_to_static(&form_data.image.temp_path, &file_name)
         .await
         .unwrap();
-    let image_url = format!("http://localhost:8080/{}", file);
+    let image_url = format!("http://mbp.local:8080/{}", file);
     let cal = form_data.cal;
     let food_name = form_data.food_name.clone();
     let description = form_data.description.clone();
@@ -68,5 +76,13 @@ async fn search_image(form_data: Multipart<ImageData>) {
     match res {
         Ok(r) => Json(R::ok(r)),
         Err(e) => Json(R::error(e)),
+    }
+}
+
+#[post("/delete/{point_id}")]
+async fn delete_image(point_id: String) {
+    match image::delete_image(point_id).await {
+        Ok(res) => Json(R::ok(res)),
+        Err(e) => Json(R::error(e.to_string())),
     }
 }

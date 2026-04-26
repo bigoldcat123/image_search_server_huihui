@@ -18,6 +18,7 @@ async fn main() {
         .mount("/image", handler::image_handlers())
         .mount("/", handlers!(static_map2))
         .port(8080)
+        .host("0.0.0.0")
         .build()
         .run()
         .await;
